@@ -53,6 +53,13 @@ namespace UnityNuGet.Tool
 
             ParseResult parseResult = rootCommand.Parse(args);
 
+            string[] helpAndVersionArgs = ["-?", "-h", "--help", "--version"];
+
+            if (args.Any(helpAndVersionArgs.Contains))
+            {
+                return await parseResult.InvokeAsync();
+            }
+
             Command selectedCommand = parseResult.CommandResult.Command;
 
             CommandModule selectedModule = modules.Single(module => ReferenceEquals(module.Command, selectedCommand));

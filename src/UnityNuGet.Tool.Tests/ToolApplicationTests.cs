@@ -71,7 +71,7 @@ namespace UnityNuGet.Tool.Tests
         }
 
         [Test]
-        public async Task ValidateHelpStartsAndStopsHostedServicesWithoutResolvingValidator()
+        public async Task ValidateHelpDoesNotStartHostedServicesOrResolveValidator()
         {
             HostedServiceSpy hostedService = new();
             Mock<IRegistryValidator> registryValidator = new();
@@ -90,13 +90,33 @@ namespace UnityNuGet.Tool.Tests
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(exitCode, Is.Zero);
-                Assert.That(hostedService.StartCount, Is.EqualTo(1));
-                Assert.That(hostedService.StopCount, Is.EqualTo(1));
+                Assert.That(hostedService.StartCount, Is.Zero);
+                Assert.That(hostedService.StopCount, Is.Zero);
             }
 
             registryValidator.Verify(
                 validator => validator.Validate(It.IsAny<RegistryValidationOptions>(), It.IsAny<CancellationToken>()),
                 Times.Never);
+        }
+
+        [TestCase("-?")]
+        [TestCase("-h")]
+        [TestCase("--help")]
+        [TestCase("--version")]
+        public async Task RootHelpAndVersionDoNotStartHostedServices(string option)
+        {
+            HostedServiceSpy hostedService = new();
+
+            int exitCode = await ToolApplication.RunAsync(
+                [option],
+                services => services.AddSingleton<IHostedService>(hostedService));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(exitCode, Is.Zero);
+                Assert.That(hostedService.StartCount, Is.Zero);
+                Assert.That(hostedService.StopCount, Is.Zero);
+            }
         }
 
         [Test]
