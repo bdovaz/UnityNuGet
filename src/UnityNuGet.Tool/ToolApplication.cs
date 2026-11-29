@@ -55,21 +55,19 @@ namespace UnityNuGet.Tool
 
             string[] helpAndVersionArgs = ["-?", "-h", "--help", "--version"];
 
-            if (args.Any(helpAndVersionArgs.Contains))
+            if (!args.Any(helpAndVersionArgs.Contains))
             {
-                return await parseResult.InvokeAsync();
+                Command selectedCommand = parseResult.CommandResult.Command;
+
+                CommandModule selectedModule = modules.Single(module => ReferenceEquals(module.Command, selectedCommand));
+                selectedModule.ConfigureServices(builder.Services);
+
+                configureServices?.Invoke(builder.Services);
+
+                host = builder.Build();
+
+                await host.StartAsync();
             }
-
-            Command selectedCommand = parseResult.CommandResult.Command;
-
-            CommandModule selectedModule = modules.Single(module => ReferenceEquals(module.Command, selectedCommand));
-            selectedModule.ConfigureServices(builder.Services);
-
-            configureServices?.Invoke(builder.Services);
-
-            host = builder.Build();
-
-            await host.StartAsync();
 
             try
             {
@@ -77,9 +75,12 @@ namespace UnityNuGet.Tool
             }
             finally
             {
-                await host.StopAsync();
+                if (host is not null)
+                {
+                    await host.StopAsync();
 
-                host.Dispose();
+                    host.Dispose();
+                }
             }
         }
     }
