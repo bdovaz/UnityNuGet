@@ -1,12 +1,13 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using Moq;
 using NuGet.Frameworks;
@@ -80,9 +81,8 @@ namespace UnityNuGet.Tests
             {
                 FakeUpmSigner signerShim = CreateFakeUpmSigner(directory);
                 using LoggerFactory loggerFactory = new();
-                List<string> infoLogs = [];
-                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions());
-                cache.OnInformation += (_, e) => infoLogs.Add(e.Message);
+                FakeLogger<RegistryCache> cacheLogger = new();
+                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions(), cacheLogger);
 
                 PackageIdentity identity = new("Example", NuGetVersion.Parse("1.0.0"));
                 NpmPackageVersion firstVersion = CreateNpmVersion("org.nuget.example", "1.0.0");
@@ -110,7 +110,7 @@ namespace UnityNuGet.Tests
                     Assert.That(await File.ReadAllTextAsync(sidecarPath), Is.EqualTo(firstUnsignedSha256));
                     Assert.That(secondVersion.Distribution.Shasum, Is.EqualTo(firstSha1));
                     Assert.That(File.Exists(unsignedPath), Is.False);
-                    Assert.That(infoLogs, Has.Some.Contains("Reusing signed Unity package"));
+                    Assert.That(cacheLogger.Collector.GetSnapshot().Select(record => record.Message), Has.Some.Contains("Reusing signed Unity package"));
                 }
             }
             finally
@@ -383,7 +383,7 @@ namespace UnityNuGet.Tests
                 using (Assert.EnterMultipleScope())
                 {
                     Assert.That(converted, Is.True);
-                    Assert.That(signerShim.GetCallCount(), Is.EqualTo(0));
+                    Assert.That(signerShim.GetCallCount(), Is.Zero);
                     Assert.That(File.Exists(tgzPath), Is.True);
                     Assert.That(File.Exists(sha1Path), Is.True);
                     Assert.That(File.Exists(sidecarPath), Is.False);
@@ -396,7 +396,7 @@ namespace UnityNuGet.Tests
 
                 using (Assert.EnterMultipleScope())
                 {
-                    Assert.That(signerShim.GetCallCount(), Is.EqualTo(0));
+                    Assert.That(signerShim.GetCallCount(), Is.Zero);
                     Assert.That(File.Exists(tgzPath), Is.True);
                     Assert.That(File.Exists(sha1Path), Is.True);
                     Assert.That(File.Exists(sidecarPath), Is.False);
@@ -419,9 +419,8 @@ namespace UnityNuGet.Tests
                 signerShim.SetShouldFail(true);
 
                 using LoggerFactory loggerFactory = new();
-                List<string> warnings = [];
-                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions());
-                cache.OnWarning += (_, e) => warnings.Add(e.Message);
+                FakeLogger<RegistryCache> cacheLogger = new();
+                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions(), cacheLogger);
 
                 PackageIdentity identity = new("Example", NuGetVersion.Parse("1.0.0"));
                 NpmPackageVersion firstAttempt = CreateNpmVersion("org.nuget.example", "1.0.0");
@@ -435,7 +434,8 @@ namespace UnityNuGet.Tests
                 using (Assert.EnterMultipleScope())
                 {
                     Assert.That(signerShim.GetCallCount(), Is.EqualTo(1));
-                    Assert.That(warnings, Has.Some.Contains("Error while processing package"));
+                    Assert.That(cacheLogger.Collector.GetSnapshot().Any(record =>
+                        record.Level == LogLevel.Warning && record.Message.Contains("Error while processing package", StringComparison.Ordinal)), Is.True);
                     Assert.That(File.Exists(tgzPath), Is.False);
                     Assert.That(File.Exists(sha1Path), Is.False);
                     Assert.That(File.Exists(sidecarPath), Is.False);
@@ -473,9 +473,8 @@ namespace UnityNuGet.Tests
             {
                 FakeUpmSigner signerShim = CreateFakeUpmSigner(directory);
                 using LoggerFactory loggerFactory = new();
-                List<string> warnings = [];
-                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions());
-                cache.OnWarning += (_, e) => warnings.Add(e.Message);
+                FakeLogger<RegistryCache> cacheLogger = new();
+                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions(), cacheLogger);
 
                 PackageIdentity identity = new("Example", NuGetVersion.Parse("1.0.0"));
                 NpmPackageVersion firstVersion = CreateNpmVersion("org.nuget.example", "1.0.0");
@@ -498,7 +497,8 @@ namespace UnityNuGet.Tests
                 using (Assert.EnterMultipleScope())
                 {
                     Assert.That(signerShim.GetCallCount(), Is.EqualTo(2));
-                    Assert.That(warnings, Has.Some.Contains("Error while processing package"));
+                    Assert.That(cacheLogger.Collector.GetSnapshot().Any(record =>
+                        record.Level == LogLevel.Warning && record.Message.Contains("Error while processing package", StringComparison.Ordinal)), Is.True);
                     Assert.That(File.Exists($"{tgzPath}.unsigned"), Is.False);
                     Assert.That(Directory.GetDirectories(directory, ".signing-*"), Is.Empty);
                     Assert.That(await File.ReadAllBytesAsync(tgzPath), Is.EqualTo(firstSignedTgz));
@@ -521,9 +521,8 @@ namespace UnityNuGet.Tests
             {
                 FakeUpmSigner signerShim = CreateFakeUpmSigner(directory);
                 using LoggerFactory loggerFactory = new();
-                List<string> warnings = [];
-                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions());
-                cache.OnWarning += (_, e) => warnings.Add(e.Message);
+                FakeLogger<RegistryCache> cacheLogger = new();
+                RegistryCache cache = CreateCache(directory, loggerFactory, signerShim.CreateOptions(), cacheLogger);
 
                 PackageIdentity identity = new("Example", NuGetVersion.Parse("1.0.0"));
                 NpmPackageVersion firstVersion = CreateNpmVersion("org.nuget.example", "1.0.0");
@@ -544,7 +543,8 @@ namespace UnityNuGet.Tests
                 using (Assert.EnterMultipleScope())
                 {
                     Assert.That(signerShim.GetCallCount(), Is.EqualTo(1));
-                    Assert.That(warnings, Has.Some.Contains("Error while processing package"));
+                    Assert.That(cacheLogger.Collector.GetSnapshot().Any(record =>
+                        record.Level == LogLevel.Warning && record.Message.Contains("Error while processing package", StringComparison.Ordinal)), Is.True);
                     Assert.That(File.Exists($"{tgzPath}.unsigned"), Is.False);
                     Assert.That(await File.ReadAllBytesAsync(tgzPath), Is.EqualTo(firstSignedTgz));
                     Assert.That(await File.ReadAllTextAsync(sha1Path), Is.EqualTo(firstSha1));
@@ -564,7 +564,11 @@ namespace UnityNuGet.Tests
             return directory;
         }
 
-        private static RegistryCache CreateCache(string directory, LoggerFactory loggerFactory, SigningOptions signingOptions)
+        private static RegistryCache CreateCache(
+            string directory,
+            LoggerFactory loggerFactory,
+            SigningOptions signingOptions,
+            ILogger<RegistryCache>? cacheLogger = null)
         {
             Registry registry = new(loggerFactory, Options.Create(new RegistryOptions { RegistryFilePath = "registry.json" }));
 
@@ -579,6 +583,7 @@ namespace UnityNuGet.Tests
                 [new() { Name = "netstandard2.0" }, new() { Name = "netstandard2.1" }],
                 [],
                 new NuGetConsoleTestLogger(),
+                cacheLogger ?? loggerFactory.CreateLogger<RegistryCache>(),
                 new UnityPackageSigner(loggerFactory.CreateLogger<UnityPackageSigner>(), Options.Create(signingOptions)));
         }
 

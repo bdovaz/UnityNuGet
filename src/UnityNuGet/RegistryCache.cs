@@ -1108,10 +1108,15 @@ namespace UnityNuGet
 
                 if (reuseSignedPackage)
                 {
-                    // The unsigned content is identical to what was signed last time, so the
-                    // existing signed tarball is still valid. Reusing it keeps the published
-                    // checksum stable instead of producing a new signature.
-                    LogInformation($"Reusing signed Unity package `{unityPackageFileName}`: unsigned content is unchanged");
+                    if (_logger.IsEnabled(LogLevel.Information))
+                    {
+                        // The unsigned content is identical to what was signed last time, so the
+                        // existing signed tarball is still valid. Reusing it keeps the published
+                        // checksum stable instead of producing a new signature.
+                        _logger.LogInformation(
+                            "Reusing signed Unity package `{UnityPackageFileName}`: unsigned content is unchanged",
+                            unityPackageFileName);
+                    }
 
                     File.Delete(unsignedPackageFilePath);
                 }
