@@ -1,74 +1,162 @@
 # Changelog
 
-## 0.14.0 (23 Jan 2022)
+Functional changes from the Git history, grouped by release tag. Package additions and dependency updates are omitted.
 
-- Add new packages
+## 0.91.0
 
-## 0.13.0 (21 Nov 2021)
+- Reuse a signed package when its unsigned content has not changed (#829).
+- Improve registry-cache logging and error handling (#835).
 
-- Add several new packages
-- Add support for Roslyn Analyzers
+## 0.89.0
 
-## 0.11.0 (5 Oct 2021)
+- Support NuGet metapackages and native-only packages (#826).
 
-- Add support for .NET Standard 2.1
-- Fix packages having dependencies to 4 digits packages versions
-- Allow to packages with Unity .NET Framework Profile
-- Add several new packages
+## 0.85.0
 
-## 0.8.2 (18 Apr 2021)
+- Allow package-signing rules to filter which packages are signed (#733).
 
-- Recover from invalid SHA1 state
+## 0.83.0
 
-## 0.8.1 (18 Apr 2021)
+- Add package signing (#684).
 
-- Fix issue with netstandard2.0 packages having no netstandard2.0 binaries (#27)
+## 0.82.0
 
-## 0.8.0 (17 Apr 2021)
+- Fix zero-byte binary entries in generated UPM archives (#672).
 
-- Add support for 4 components package version.
+## 0.78.0
 
-## 0.7.0 (7 Mar 2021)
+- Support macOS Universal Binary native libraries (#625).
 
-- Migrate to .NET 5.0
-- Add several packages
+## 0.76.0
 
-## 0.6.2 (06 Nov 2020)
+- Allow the server to continue serving when dependencies are missing (#617).
 
-- Fix Json serialization with netcoreapp3.1
+## 0.68.0
 
-## 0.6.1 (01 Nov 2020)
+- Expose NuGet package release notes in the registry (#542).
 
-- Fix Webserver startup
+## 0.67.0
 
-## 0.6.0 (31 Oct 2020)
+- Log packages that cannot be found (#530).
 
-- Add AutomaticGraphLayout package (1.1.6+)
+## 0.66.0
 
-## 0.5.0 (17 Nov 2019)
+- Allow an empty package-name suffix.
 
-- Add Sharpcompress package (0.24.0)
+## 0.65.0
 
-## 0.4.0 (07 Oct 2019)
+- Load `nuget.config` from the working directory (#527).
+- Support custom package keywords (#525).
 
-- Add new packages
+## 0.61.0
 
-## 0.3.0 (10 July 2019)
+- Support embedded analyzers (#501).
 
-- Fix Guid generated for asmdef/meta files to use a stable GUID across package versions for the same asmdef
+## 0.58.0
 
-## 0.2.0 (08 July 2019)
+- Fix the published date for unlisted packages (#469).
 
-- Add System.Memory and System.Buffers (PR #2)
+## 0.57.0
 
-## 0.1.1 (08 July 2019)
+- Allow including unlisted packages (#463).
 
-- Add route for root / to avoid 404 errors
+## 0.55.0
 
-## 0.1.0 (08 July 2019)
+- Replace the MVC controller with Minimal APIs, switch JSON handling to `System.Text.Json`, add configurable package filtering, and add partial AOT support (#442).
+- Allow prerelease package versions (#449).
 
-- Add GeneticSharp (PR #1)
+## 0.54.0
 
-## none (07 July 2019)
+- Allow configuring the path to `registry.json` (#439).
 
-- Initial version
+## 0.35.0
+
+- Filter assemblies according to the Roslyn version supported by Unity (#255).
+
+## 0.33.0
+
+- Use NuGet publish times.
+- Fix invalid Unity `.meta` files and populate the generated package `displayName`.
+
+## 0.31.0
+
+- Handle runtime DLLs and improve platform-specific library and metadata generation.
+- Improve Roslyn analyzer handling.
+- Make generated archives reproducible.
+
+## 0.27.0
+
+- Avoid downloading NuGet packages when the registry cache is already up to date; optimize package conversion.
+
+## 0.25.0
+
+- Improve dependency resolution, including NuGet version handling, case-insensitive dependency names, and .NET Standard 2.0 compatibility.
+- Fix the registry API loop limit.
+
+## 0.21.0
+
+- Improve cache reporting and logging.
+
+## 0.20.0
+
+- Report package-processing failures as warnings so they do not make the server unavailable.
+- Support native-only packages.
+
+## 0.19.0
+
+- Allow packages to be served from multiple NuGet repositories.
+
+## 0.15.0
+
+- Include native libraries in generated packages.
+- Skip files without `.meta` files and avoid creating duplicate folder entries.
+
+## 0.14.0
+
+- Create target-framework folder `.meta` files only when the folders contain files.
+
+## 0.13.0
+
+- Support Roslyn analyzer packages and custom assembly define constraints.
+- Fix Azure storage running out of space.
+
+## 0.12.0
+
+- Strip Windows newlines from generated DLL `.meta` files.
+
+## 0.11.0
+
+- Add configurable server URL, Unity scope/version, package-name suffix, package storage path, update interval, target framework, and Unity define constraints.
+- Support .NET Standard 2.1, fall back to .NET Standard 2.0 when needed, and avoid conflicts with assemblies already included by Unity.
+
+## 0.8.2
+
+- Recover from an invalid SHA1 state.
+
+## 0.8.1
+
+- Fix .NET Standard 2.0 packages with no .NET Standard 2.0 binaries (#27).
+
+## 0.8.0
+
+- Support four-component package versions.
+
+## 0.6.2
+
+- Fix JSON serialization for .NET Core 3.1.
+
+## 0.6.1
+
+- Fix web server startup and routing.
+
+## 0.6.0
+
+- Fix plugin loading on Linux.
+
+## 0.3.0
+
+- Generate stable GUIDs for Unity `.asmdef` and `.meta` files across package versions.
+
+## 0.1.1
+
+- Add the root route to avoid 404 responses.
