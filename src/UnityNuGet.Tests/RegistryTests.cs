@@ -174,7 +174,11 @@ namespace UnityNuGet.Tests
             SourceRepository repository = Repository.Factory.GetCoreV3("https://api.nuget.org/v3/index.json");
             PackageMetadataResource? resource = await repository.GetResourceAsync<PackageMetadataResource>();
 
-            RegistryTargetFramework[] nuGetFrameworks = [new() { Framework = CommonFrameworks.NetStandard20 }];
+            RegistryTargetFramework[] nuGetFrameworks =
+            [
+                new() { Framework = CommonFrameworks.NetStandard20 },
+                new() { Framework = CommonFrameworks.NetStandard21 },
+            ];
 
             string[] excludedPackages = [
                 // It has too many versions, the minimum version is lifted so as not to process so many versions
