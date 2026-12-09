@@ -349,6 +349,10 @@
         "version": "1.1.0",
         "analyzer": true
     },
+    "com.IvanMurzak.McpPlugin": {
+        "listed": true,
+        "version": "0.1.0"
+    },
     "com.IvanMurzak.ReflectorNet": {
         "listed": true,
         "version": "0.1.12"
@@ -1735,6 +1739,10 @@
     "Serialize.Linq": {
         "listed": true,
         "version": "1.7.0"
+    },
+    "SerializerFoundation": {
+        "listed": true,
+        "version": "0.1.0"
     },
     "Serilog": {
         "listed": true,
