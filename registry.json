@@ -353,6 +353,10 @@
         "listed": true,
         "version": "0.1.0"
     },
+    "com.IvanMurzak.McpPlugin.Common": {
+        "listed": true,
+        "version": "0.1.0"
+    },
     "com.IvanMurzak.ReflectorNet": {
         "listed": true,
         "version": "0.1.12"
