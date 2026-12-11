@@ -618,6 +618,19 @@ namespace UnityNuGet
                             }
                         }
                     }
+
+                    // A version that has no package file cannot be installed, so
+                    // drop it instead of publishing a null shasum that makes
+                    // clients request a tarball that does not exist.
+                    if (string.IsNullOrEmpty(npmVersion.Distribution.Shasum))
+                    {
+                        RemoveVersionWithoutPackage(npmPackage, npmPackageInfo, npmVersion.Version);
+
+                        if (cacheEntry != null)
+                        {
+                            await WritePackageCacheEntry(packageId, cacheEntry, cancellationToken);
+                        }
+                    }
                 }
             }
 
@@ -630,6 +643,47 @@ namespace UnityNuGet
             }
 
             return !hasErrors;
+        }
+
+        /// <summary>
+        /// Removes a version that has no package file from the published metadata.
+        /// </summary>
+        internal static void RemoveVersionWithoutPackage(NpmPackage npmPackage, NpmPackageInfo npmPackageInfo, string version)
+        {
+            npmPackage.Versions.Remove(version);
+            npmPackage.Time.Remove(version);
+            npmPackageInfo.Versions.Remove(version);
+
+            if (!npmPackage.DistTags.TryGetValue("latest", out string? latest) || latest != version)
+            {
+                return;
+            }
+
+            string? nextLatest = null;
+            NuGetVersion? nextLatestVersion = null;
+
+            foreach (string candidate in npmPackage.Versions.Keys)
+            {
+                if (!NuGetVersion.TryParse(candidate, out NuGetVersion? candidateVersion))
+                {
+                    continue;
+                }
+
+                if (nextLatestVersion == null || candidateVersion > nextLatestVersion)
+                {
+                    nextLatestVersion = candidateVersion;
+                    nextLatest = candidate;
+                }
+            }
+
+            if (nextLatest != null)
+            {
+                npmPackage.DistTags["latest"] = nextLatest;
+            }
+            else
+            {
+                npmPackage.DistTags.Remove("latest");
+            }
         }
 
         // Unity only supports the SemVer format: https://docs.unity3d.com/6000.1/Documentation/Manual/upm-lifecycle.html
