@@ -7,6 +7,10 @@
         "listed": true,
         "version": "2.3.0"
     },
+    "AdvancedStringBuilder": {
+        "listed": true,
+        "version": "0.1.0"
+    },
     "Akka": {
         "listed": true,
         "version": "1.5.74"
@@ -786,6 +790,10 @@
     "Jurassic": {
         "listed": true,
         "version": "3.0.0"
+    },
+    "Jurassic.Unofficial": {
+        "listed": true,
+        "version": "2017.9.1"
     },
     "JWT": {
         "listed": true,
