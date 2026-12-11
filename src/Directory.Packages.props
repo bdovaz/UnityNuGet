@@ -14,7 +14,7 @@
     <PackageVersion Include="NUglify" Version="1.24.1" />
     <PackageVersion Include="nunit" Version="5.0.0" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
-    <PackageVersion Include="NUnit3TestAdapter" Version="6.3.1" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageVersion Include="Scriban" Version="7.6.1" />
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
