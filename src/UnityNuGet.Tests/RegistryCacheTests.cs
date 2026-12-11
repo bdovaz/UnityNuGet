@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -66,7 +67,9 @@ namespace UnityNuGet.Tests
         public async Task TestBuild()
         {
             LoggerFactory loggerFactory = new();
-            loggerFactory.AddProvider(new FakeLoggerProvider());
+            FakeLogCollector logCollector = new();
+            FakeLoggerProvider loggerProvider = new(logCollector);
+            loggerFactory.AddProvider(loggerProvider);
 
             string unityPackages = Path.Combine(Path.GetDirectoryName(typeof(RegistryCacheTests).Assembly.Location)!, "unity_packages");
             Registry registry = new(loggerFactory, Options.Create(new RegistryOptions { RegistryFilePath = "registry.json" }));
@@ -100,7 +103,30 @@ namespace UnityNuGet.Tests
 
             bool buildSucceeded = await registryCache.Build();
 
-            Assert.That(buildSucceeded, Is.True, "The registry failed to build, check the logs");
+            StringBuilder buildFailureMessage = new("The registry failed to build, check the logs");
+
+            if (!buildSucceeded)
+            {
+                foreach (FakeLogRecord record in logCollector.GetSnapshot())
+                {
+                    if (record.Level < LogLevel.Error || record.Level >= LogLevel.None)
+                    {
+                        continue;
+                    }
+
+                    buildFailureMessage.AppendLine()
+                        .Append(record.Level)
+                        .Append(": ")
+                        .Append(record.Message);
+
+                    if (record.Exception is not null)
+                    {
+                        buildFailureMessage.AppendLine().Append(record.Exception);
+                    }
+                }
+            }
+
+            Assert.That(buildSucceeded, Is.True, buildFailureMessage.ToString());
 
             NpmPackageListAllResponse allResult = registryCache.All();
             Assert.That(allResult.Packages, Has.Count.GreaterThanOrEqualTo(3));

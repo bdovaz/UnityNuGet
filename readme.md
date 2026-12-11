@@ -2,7 +2,9 @@
 
 <img align="right" width="160px" height="160px" alt="UnityNuGet logo" src="img/unitynuget.png">
 
-This project provides a seamlessly integration of a [curated list](registry.json) of NuGet packages within the Unity Package Manager.
+This project provides the server and conversion tooling that makes a curated catalog of NuGet packages available within the Unity Package Manager.
+
+The public package catalog is maintained in the [OpenUPM UnityNuGet registry](https://github.com/openupm/unitynuget-registry).
 
 > [!IMPORTANT]
 > This is not an official service provided by Unity Technologies Inc.
@@ -88,24 +90,9 @@ When opening the Package Manager Window, you should see a few packages coming fr
 
 ## Adding a package to the registry
 
-This service provides only a [curated list](registry.json) of NuGet packages.
+Package catalog contributions now belong in the [openupm/unitynuget-registry](https://github.com/openupm/unitynuget-registry) repository.
 
-Your NuGet package needs to respect a few constraints in order to be listed in the curated list:
-
-- It must have non-preview versions (e.g `1.0.0` but not `1.0.0-preview.1`).
-- Managed assemblies must support `.NETStandard2.0` (and optionally `.NETStandard2.1`). Packages without managed assemblies can also be listed if they have compatible dependencies or supported native libraries.
-
-Native libraries are only included for supported runtime identifiers and file formats. Nested native bundles such as iOS `.xcframework`, Windows ARM64, and Linux architectures other than x64 are not currently converted; verify platform support before using a native package in Unity.
-
-You can send a PR to this repository to modify the [registry.json](registry.json) file (don't forget to maintain the alphabetical order and format).
-
-You also need to **specify the lowest version of your package that has support for `.NETStandard2.0`** upward so that other packages depending on your package have a chance to work with.
-
-Beware that **all transitive dependencies of the package** must be **explicitly listed** in the registry as well.
-
-> [!NOTE]
-> - We reserve the right to decline a package to be available through this service.
-> - The server will be updated only when a new version tag is pushed on the main branch.
+Open a pull request there to add or update a package. Its README documents the package rules and the complete contribution process. Pull requests run `unityNuGet validate` on changed entries, and passing pure additions can be merged automatically.
 
 ## Compatibility
 
