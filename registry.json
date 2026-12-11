@@ -3,13 +3,13 @@
         "listed": true,
         "version": "0.9.0"
     },
-    "AdysTech.CredentialManager": {
-        "listed": true,
-        "version": "2.3.0"
-    },
     "AdvancedStringBuilder": {
         "listed": true,
         "version": "0.1.0"
+    },
+    "AdysTech.CredentialManager": {
+        "listed": true,
+        "version": "2.3.0"
     },
     "Akka": {
         "listed": true,
